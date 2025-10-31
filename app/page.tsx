@@ -1,24 +1,25 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import { Expense } from '@/types/expense';
-import { storage } from '@/lib/storage';
-import { exportToCSV } from '@/lib/utils';
-import Dashboard from '@/components/Dashboard';
-import ExpenseForm from '@/components/ExpenseForm';
-import ExpenseList from '@/components/ExpenseList';
-import SpendingChart from '@/components/SpendingChart';
-import Modal from '@/components/ui/Modal';
-import Button from '@/components/ui/Button';
-import Card from '@/components/ui/Card';
-import Loader from '@/components/ui/Loader';
-import { Plus, Download, Wallet } from 'lucide-react';
+import React, { useState, useEffect } from "react";
+import { Expense } from "@/types/expense";
+import { storage } from "@/lib/storage";
+import Dashboard from "@/components/Dashboard";
+import ExpenseForm from "@/components/ExpenseForm";
+import ExpenseList from "@/components/ExpenseList";
+import SpendingChart from "@/components/SpendingChart";
+import CloudExportModal from "@/components/CloudExportModal";
+import Modal from "@/components/ui/Modal";
+import Button from "@/components/ui/Button";
+import Card from "@/components/ui/Card";
+import Loader from "@/components/ui/Loader";
+import { Plus, Cloud, Wallet } from "lucide-react";
 
 export default function Home() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isCloudExportModalOpen, setIsCloudExportModalOpen] = useState(false);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
 
   // Load expenses from localStorage on mount
@@ -36,23 +37,19 @@ export default function Home() {
 
   const handleEditExpense = (expense: Expense) => {
     storage.updateExpense(expense.id, expense);
-    setExpenses(expenses.map(exp => (exp.id === expense.id ? expense : exp)));
+    setExpenses(expenses.map((exp) => (exp.id === expense.id ? expense : exp)));
     setIsEditModalOpen(false);
     setEditingExpense(null);
   };
 
   const handleDeleteExpense = (id: string) => {
     storage.deleteExpense(id);
-    setExpenses(expenses.filter(exp => exp.id !== id));
+    setExpenses(expenses.filter((exp) => exp.id !== id));
   };
 
   const handleOpenEditModal = (expense: Expense) => {
     setEditingExpense(expense);
     setIsEditModalOpen(true);
-  };
-
-  const handleExportCSV = () => {
-    exportToCSV(expenses);
   };
 
   if (isLoading) {
@@ -74,20 +71,24 @@ export default function Home() {
                 <Wallet className="text-white" size={28} />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Expense Tracker AI</h1>
-                <p className="text-sm text-gray-600">Manage your finances with ease</p>
+                <h1 className="text-2xl font-bold text-gray-900">
+                  Expense Tracker AI
+                </h1>
+                <p className="text-sm text-gray-600">
+                  Manage your finances with ease
+                </p>
               </div>
             </div>
 
             <div className="flex gap-3">
               <Button
                 variant="secondary"
-                onClick={handleExportCSV}
-                className="flex items-center gap-2"
+                onClick={() => setIsCloudExportModalOpen(true)}
+                className="flex items-center gap-2 bg-gradient-to-r from-blue-500 to-purple-500 text-white hover:from-blue-600 hover:to-purple-600 border-none"
                 disabled={expenses.length === 0}
               >
-                <Download size={18} />
-                <span className="hidden sm:inline">Export CSV</span>
+                <Cloud size={18} />
+                <span className="hidden sm:inline">Cloud Export</span>
               </Button>
               <Button
                 variant="primary"
@@ -126,7 +127,8 @@ export default function Home() {
                     Welcome to Expense Tracker!
                   </h2>
                   <p className="text-gray-600">
-                    Start tracking your expenses by adding your first transaction below.
+                    Start tracking your expenses by adding your first
+                    transaction below.
                   </p>
                 </div>
                 <ExpenseForm onSubmit={handleAddExpense} />
@@ -137,7 +139,9 @@ export default function Home() {
           {/* Expenses List */}
           {expenses.length > 0 && (
             <section>
-              <h2 className="text-2xl font-bold text-gray-900 mb-4">Recent Expenses</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">
+                Recent Expenses
+              </h2>
               <ExpenseList
                 expenses={expenses}
                 onEdit={handleOpenEditModal}
@@ -187,6 +191,13 @@ export default function Home() {
           />
         )}
       </Modal>
+
+      {/* Cloud Export Modal */}
+      <CloudExportModal
+        isOpen={isCloudExportModalOpen}
+        onClose={() => setIsCloudExportModalOpen(false)}
+        expenses={expenses}
+      />
     </div>
   );
 }
